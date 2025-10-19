@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <title>Carian Status Bayaran PIBG 2025</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f9; }
+        .container { max-width: 800px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h2 { color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px; margin-bottom: 20px; }
+        #searchInput { width: 100%; padding: 12px 20px; margin-bottom: 20px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; }
+        #resultsTable { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        #resultsTable th, #resultsTable td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        #resultsTable th { background-color: #007bff; color: white; }
+        .status-selesai { background-color: #d4edda; color: #155724; font-weight: bold; }
+        .status-belum { background-color: #f8d7da; color: #721c24; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🔎 Carian Status Bayaran Sumbangan PIBG 2025</h2>
+    <input type="text" id="searchInput" onkeyup="searchStudent()" placeholder="Masukkan Nama Pelajar (cth: MUHAMMAD AL FATTAH)">
+    
+    <table id="resultsTable">
+        <thead>
+            <tr>
+                <th>Nama Pelajar</th>
+                <th>Kelas</th>
+                <th>Amaun Bayaran (RM)</th>
+                <th>Status</th>
+                <th>Tarikh Bayaran</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            </tbody>
+    </table>
+    <p id="noResults" style="margin-top: 20px; color: #777; display: none;">Tiada pelajar dijumpai dengan nama tersebut.</p>
+</div>
+
+<script>
+    // DATA GABUNGAN DARI SEMUA FAIL CSV ANDA - DIKEMASKINI DENGAN STATUS "BELUM SELESAI"
+    const rawData = [
+        // Data dari 1 MUSLIM
+        { nama: "AAISYAH NOUREEN MIKAYLA BINTI ABDULLAH", kelas: "1 MUSLIM", amaun: "RM120", status: "SELESAI", tarikh: "21/8/2025" },
+        { nama: "ADAMMALIQ BIN MOHAMAD ZAINI", kelas: "1 MUSLIM", amaun: "RM120", status: "SELESAI", tarikh: "17/10/2025" },
+        { nama: "AINA QAISARA", kelas: "1 MUSLIM", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "HARRAZ ANAQI", kelas: "1 MUSLIM", amaun: "RM120", status: "SELESAI", tarikh: "2025-08-08" },
+        { nama: "MEDINA ZULAIKHA BINTI MOHD AIMAN", kelas: "1 MUSLIM", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "MUHAMMAD ABDULLAH", kelas: "1 MUSLIM", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "MUHAMMAD AL FATTAH", kelas: "1 MUSLIM", amaun: "RM70", status: "SELESAI", tarikh: "2025-09-10" },
+        { nama: "MUHAMMAD NADZLIE RAYQAL BIN NADZRUL EDZRI", kelas: "1 MUSLIM", amaun: "RM120", status: "SELESAI", tarikh: "2025-05-08" },
+        { nama: "NIK NUR AINUL MARDHIAH BINTI NIK MOHD SH", kelas: "1 MUSLIM", amaun: "RM70", status: "SELESAI", tarikh: "17/7/25" },
+        { nama: "NOR EZARA BADTRISHAH BINTI MOHD SHARUL", kelas: "1 MUSLIM", amaun: "RM120", status: "", tarikh: "" },
+        // Data dari 2 BUKHARI
+        { nama: "MOHAMAD FAISAL ADI AL-HAFIZ BIN MOHD FAIZAN ZAINI", kelas: "2 BUKHARI", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "MOHAMAD IZZUDDIN BIN IZILKIFRI", kelas: "2 BUKHARI", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "MUHAMMAD AKIF BIN HASRUL AZDAN", kelas: "2 BUKHARI", amaun: "RM70", status: "SELESAI", tarikh: "2025-04-08" },
+        { nama: "MUHAMMAD HADIF ADHAM BIN MUHAMMAD HARFIZI", kelas: "2 BUKHARI", amaun: "RM70", status: "SELESAI", tarikh: "2025-09-10" },
+        { nama: "MUHAMMAD IKHWAN BIN MUHAMAD IRWAN", kelas: "2 BUKHARI", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "MUHAMMAD UMAR MUSTAQIM BIN MOHD FIRDAUS", kelas: "2 BUKHARI", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "MUHAMMAD ZULFADHLI SYAFIQ BIN ZAKARIA", kelas: "2 BUKHARI", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "NUR ADAWIYAH BINTI HAMDAN", kelas: "2 BUKHARI", amaun: "RM120", status: "SELESAI", tarikh: "22/7/25" },
+        { nama: "NUR ALISHA SOFIA BINTI AHMAD SYAFIQ QUSYAIRI", kelas: "2 BUKHARI", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "NUR HANA HUMAIRA BINTI MOHD AYUB", kelas: "2 BUKHARI", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "NUR SALSABILA HUSNA BINTI HASBULLAH", kelas: "2 BUKHARI", amaun: "RM70", status: "SELESAI", tarikh: "17/10/2025" },
+        // Data dari 3 ABU HURAIRAH
+        { nama: "AHDA SABIELA BINTI ARIS HAZLAN", kelas: "3 ABU HURAIRAH", amaun: "RM70", status: "SELESAI", tarikh: "2025-05-08" },
+        { nama: "AZRA NUR QAIRINA BINTI MOHD HAMKA", kelas: "3 ABU HURAIRAH", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "KU ADAM PUTRA BIN KU MOHD HAFIZI", kelas: "3 ABU HURAIRAH", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "MARYAM BELLINA BINTI MOHAMAD ZAINI", kelas: "3 ABU HURAIRAH", amaun: "RM70", status: "SELESAI", tarikh: "17/10/2025" },
+        { nama: "MOHAMAD DAIYAN FAHIM BIN MOHAMAD SUKRI", kelas: "3 ABU HURAIRAH", amaun: "RM120", status: "SELESAI", tarikh: "2025-07-08" },
+        { nama: "MOHAMAD QASIM BIN MOHAMAD NASSIR", kelas: "3 ABU HURAIRAH", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "MUHAMMAD AL FATIH BIN MOHAMAD IKHWAN", kelas: "3 ABU HURAIRAH", amaun: "RM70", status: "SELESAI", tarikh: "2025-09-10" },
+        { nama: "MUHAMMAD NOOH BIN ABDUL HATA", kelas: "3 ABU HURAIRAH", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "NIK MUHAMMAD AFIF AMZAR BIN NIK MOHD SHAHARUDDIN", kelas: "3 ABU HURAIRAH", amaun: "RM70", status: "SELESAI", tarikh: "17/7/25" },
+        { nama: "NOOR AILEEN IWANI BINTI MOHD SHALIM", kelas: "3 ABU HURAIRAH", amaun: "RM70", status: "", tarikh: "" }, 
+        // Data dari 4 AT TIRMIDZI
+        { nama: "ERYKA ADELIA BINTI ABDUL HAFIZ", kelas: "4 AT TIRMIDZI", amaun: "RM120", status: "SELESAI", tarikh: "2025-11-08" },
+        { nama: "HASYA SOLEHAH BINTI AMAN", kelas: "4 AT TIRMIDZI", amaun: "RM70", status: "SELESAI", tarikh: "2025-07-08" },
+        { nama: "MARYAM MARSYA ZIKRY BINTI MOHAMAD ZAINI", kelas: "4 AT TIRMIDZI", amaun: "RM70", status: "SELESAI", tarikh: "2025-09-10" },
+        { nama: "MOHAMAD ADHAM FITRI BIN IZILKIFRI", kelas: "4 AT TIRMIDZI", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "MUHAMMAD AL HARRAZ BIN HAIRUDIN", kelas: "4 AT TIRMIDZI", amaun: "RM120", status: "SELESAI", tarikh: "25/9/25" },
+        { nama: "MUHAMMAD FAQIH ZIKRI BIN ELYAS NOR AFFWANDY", kelas: "4 AT TIRMIDZI", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "MUHAMMAD FIKRI BIN ABDULLAH", kelas: "4 AT TIRMIDZI", amaun: "RM120", status: "SELESAI", tarikh: "2025-07-08" },
+        { nama: "MUHAMMAD FIRAS AMSYAR BIN MOHD AYUB", kelas: "4 AT TIRMIDZI", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "MUHAMMAD HAZIQ LUQMAN BIN MOHD ASRI", kelas: "4 AT TIRMIDZI", amaun: "RM120", status: "", tarikh: "" },
+        // Data dari 5 IBNU MAJAH
+        { nama: "AZZALEA NUR QAIREEN BINTI MOHD HAMKA", kelas: "5 IBNU MAJAH", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "KHALEEF BIN MUHAMAD HARRIS IMRAN", kelas: "5 IBNU MAJAH", amaun: "RM120", status: "SELESAI", tarikh: "2025-05-09" },
+        { nama: "MUHAMMAD ABID FIRAS BIN MOHD SHALIM", kelas: "5 IBNU MAJAH", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "MUHAMMAD AMMAR AL AMSYAR BIN MOHAMAD ASMAWI", kelas: "5 IBNU MAJAH", amaun: "RM70", status: "SELESAI", tarikh: "15/10/2025" },
+        { nama: "MUHAMMAD FAIQSYUKRIN BIN MUHAMMAD DAHARI", kelas: "5 IBNU MAJAH", amaun: "RM70", status: "SELESAI", tarikh: "2025-10-09" },
+        { nama: "MUHAMMAD RAIYAN BIN ZUNAIDI", kelas: "5 IBNU MAJAH", amaun: "RM120", status: "SELESAI", tarikh: "25/9/2025" },
+        { nama: "NIK MUHAMMAD AMMAR ARYAN BIN NIK MOHD SHAHARUDDIN", kelas: "5 IBNU MAJAH", amaun: "RM120", status: "SELESAI", tarikh: "17/7/25" },
+        { nama: "NUR AINUL MARDHIAH BINTI MOHAMAD IKHWAN", kelas: "5 IBNU MAJAH", amaun: "RM120", status: "SELESAI", tarikh: "2025-09-10" }, // Status 'SELEAI' telah dibetulkan
+        { nama: "NUR FATHIMATUZZAHRA BINTI", kelas: "5 IBNU MAJAH", amaun: "RM120", status: "", tarikh: "" },
+        // Data dari 6 ANNASAI
+        { nama: "AINUL MARDHIAH BINTI HASRUL AZDAN", kelas: "6 ANNASAI", amaun: "RM120", status: "SELESAI", tarikh: "2025-04-08" },
+        { nama: "HASEENA SOFEA BINTI AMAN", kelas: "6 ANNASAI", amaun: "RM120", status: "SELESAI", tarikh: "2025-07-08" },
+        { nama: "ISMAIL BIN ARIS HAZLAN", kelas: "6 ANNASAI", amaun: "RM120", status: "SELESAI", tarikh: "2025-05-08" },
+        { nama: "MOHAMAD ADIB FAHIM BIN MOHD NADZRI", kelas: "6 ANNASAI", amaun: "RM120", status: "SELESAI", tarikh: "2025-06-08" },
+        { nama: "MOHAMAD KHAIRUL BIN MOHAMAD HALIMUSLIM", kelas: "6 ANNASAI", amaun: "RM120", status: "SELESAI", tarikh: "2025-03-09" },
+        { nama: "MUHAMMAD AIDIL RIZQI BIN MOHD NAZRI", kelas: "6 ANNASAI", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "MUHAMMAD ARIZ MIKAIL BIN AHMAD KAMALNIZAM", kelas: "6 ANNASAI", amaun: "RM120", status: "", tarikh: "" },
+        { nama: "MUHAMMAD DZAKIRNAIM BIN MUHAMMAD DAHARI", kelas: "6 ANNASAI", amaun: "RM120", status: "SELESAI", tarikh: "2025-10-09" },
+        { nama: "MUHAMMAD HAFIY AQIF BIN MUHAMMAD HARFIZI", kelas: "6 ANNASAI", amaun: "RM120", status: "", tarikh: "" },
+        // Data dari PRA (menggunakan amaun sebagai penentu status)
+        { nama: "NADIM", kelas: "PRA", amaun: "RM50", status: "SELESAI", tarikh: "T/A" },
+        { nama: "SYAKR", kelas: "PRA", amaun: "RM50", status: "SELESAI", tarikh: "T/A" },
+        { nama: "DAIM", kelas: "PRA", amaun: "RM50", status: "SELESAI", tarikh: "T/A" },
+        { nama: "ANA NAZIRA", kelas: "PRA", amaun: "RM100", status: "SELESAI", tarikh: "11/8/25" },
+        // Pelajar PRA yang tiada amaun dicatat
+        { nama: "PELAJAR PRA LAIN 1", kelas: "PRA", amaun: "T/A", status: "", tarikh: "" },
+        { nama: "PELAJAR PRA LAIN 2", kelas: "PRA", amaun: "T/A", status: "", tarikh: "" },
+    ];
+
+    // Fungsi untuk menyelaraskan status dan mencari
+    const studentData = rawData.map(student => {
+        // Tentukan status akhir
+        let finalStatus = student.status.toUpperCase();
+        if (finalStatus === "SELESAI") {
+            // Biarkan SELESAI
+        } else if (finalStatus === "SELEAI") {
+            // Betulkan kesilapan ejaan
+            finalStatus = "SELESAI";
+        } else {
+            // Jika kosong/tiada status (atau hanya RMxx tanpa tarikh), tetapkan BELUM SELESAI
+            finalStatus = "BELUM SELESAI";
+        }
+
+        return {
+            ...student,
+            status: finalStatus,
+            // Hilangkan "RM" untuk amaun bagi kes konsisten
+            amaun: student.amaun.replace('RM', '').trim() || 'T/A',
+            tarikh: student.tarikh || '-',
+        };
+    });
+
+    function searchStudent() {
+        const input = document.getElementById('searchInput').value.toUpperCase();
+        const tableBody = document.getElementById('tableBody');
+        const noResults = document.getElementById('noResults');
+        let html = '';
+        let found = 0;
+
+        studentData.forEach(student => {
+            if (student.nama.toUpperCase().includes(input) && input.length > 0) {
+                found++;
+                const statusClass = student.status === "SELESAI" ? "status-selesai" : "status-belum";
+                
+                html += `
+                    <tr>
+                        <td>${student.nama}</td>
+                        <td>${student.kelas}</td>
+                        <td>${student.amaun}</td>
+                        <td class="${statusClass}">${student.status}</td>
+                        <td>${student.tarikh}</td>
+                    </tr>
+                `;
+            }
+        });
+
+        tableBody.innerHTML = html;
+        // Hanya tunjukkan 'Tiada Hasil' jika input tidak kosong
+        noResults.style.display = found > 0 || input.length === 0 ? 'none' : 'block';
+    }
+    
+    // Panggil carian dengan input kosong apabila laman dimuatkan untuk memaparkan semua rekod
+    // Ini membantu melihat data penuh pada permulaan, tetapi jika anda hanya mahu kotak carian kosong, hapuskan kod di bawah:
+    // searchStudent(); 
+</script>
+
+</body>
+</html>
